@@ -6,6 +6,7 @@
 #include <geometry3d/intersect/triangle.h>
 #include <renderer3d/image/types.h>
 #include <renderer3d/material/scatter.h>
+#include <renderer3d/mesh/bvh.h>
 #include <renderer3d/mesh/mesh.h>
 #include <renderer3d/render/render.h>
 #include <renderer3d/scene/intersect.h>
@@ -819,6 +820,142 @@ static void test_mesh_uv_interpolation_and_texture_resolve(void)
     scene_destroy(&flat_scene);
 }
 
+static void test_mesh_bvh_parity(void)
+{
+    puts("Testing mesh BVH parity with linear scan");
+
+    enum { GRID = 8, SIDE = GRID + 1 };
+    vec3d vertices[SIDE * SIDE];
+    vec2d uvs[SIDE * SIDE];
+    uint32_t indices[GRID * GRID * 6U];
+    uint32_t vertex_count = 0U;
+    uint32_t index_count = 0U;
+
+    for (int y = 0; y < SIDE; ++y) {
+        for (int x = 0; x < SIDE; ++x) {
+            const float fx = (float)x / (float)GRID;
+            const float fy = (float)y / (float)GRID;
+            vertices[vertex_count] = (vec3d){
+                (fx - 0.5f) * 8.0f,
+                (fy - 0.5f) * 8.0f,
+                0.0f
+            };
+            uvs[vertex_count] = (vec2d){fx, fy};
+            vertex_count++;
+        }
+    }
+    for (int y = 0; y < GRID; ++y) {
+        for (int x = 0; x < GRID; ++x) {
+            const uint32_t i0 = (uint32_t)(y * SIDE + x);
+            const uint32_t i1 = i0 + 1U;
+            const uint32_t i2 = i0 + (uint32_t)SIDE;
+            const uint32_t i3 = i2 + 1U;
+            indices[index_count++] = i0;
+            indices[index_count++] = i1;
+            indices[index_count++] = i3;
+            indices[index_count++] = i0;
+            indices[index_count++] = i3;
+            indices[index_count++] = i2;
+        }
+    }
+
+    const material mat = {
+        .albedo = {0.7f, 0.7f, 0.7f},
+        .emission = {0.0f, 0.0f, 0.0f},
+        .type = MATERIAL_DIFFUSE,
+        .ior = 1.5f
+    };
+
+    scene s = scene_create();
+    assert(scene_add_triangle_mesh(
+        &s,
+        vertices,
+        vertex_count,
+        NULL,
+        uvs,
+        indices,
+        index_count / 3U,
+        mat
+    ));
+    assert(s.mesh_count == 1U);
+    assert(s.meshes[0].bvh_nodes != NULL);
+    assert(s.meshes[0].bvh_triangles != NULL);
+    assert(s.meshes[0].bvh_node_count > 0U);
+
+    /* Same mesh data with the BVH disabled uses the linear-scan fallback. */
+    triangle_mesh linear = s.meshes[0];
+    linear.bvh_nodes = NULL;
+    linear.bvh_triangles = NULL;
+    linear.bvh_node_count = 0U;
+
+    /* Cover direct hits, edges, misses, oblique rays and origins inside
+     * the mesh bounds (z = 0 plane is inside the padded box). */
+    const ray3d rays[] = {
+        {{0.1f, 0.2f, 5.0f}, {0.0f, 0.0f, -1.0f}},
+        {{-2.7f, 1.9f, 5.0f}, {0.0f, 0.0f, -1.0f}},
+        {{3.2f, -3.1f, 4.0f}, {0.0f, 0.0f, -1.0f}},
+        {{6.0f, 0.0f, 5.0f}, {0.0f, 0.0f, -1.0f}},
+        {{0.0f, 0.0f, 5.0f}, {0.3f, -0.2f, -1.0f}},
+        {{-4.0f, -4.0f, 5.0f}, {-0.25f, 0.15f, -1.0f}},
+        {{1.2f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}},
+        {{1.2f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}},
+        {{0.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}},
+        {{0.0f, 0.0f, 5.0f}, {0.0f, 1.0f, 0.0f}}
+    };
+    const size_t ray_count = sizeof(rays) / sizeof(rays[0]);
+
+    for (size_t r = 0U; r < ray_count; ++r) {
+        mesh_ray_hit bvh_hit = {0};
+        mesh_ray_hit linear_hit = {0};
+        const int bvh_ok = mesh_intersect_ray(
+            &s.meshes[0],
+            rays[r],
+            1e30f,
+            &bvh_hit
+        );
+        const int linear_ok = mesh_intersect_ray(
+            &linear,
+            rays[r],
+            1e30f,
+            &linear_hit
+        );
+        assert(bvh_ok == linear_ok);
+        if (bvh_ok) {
+            mesh_assert_near(bvh_hit.t, linear_hit.t);
+            mesh_assert_vec3(bvh_hit.point, linear_hit.point);
+            mesh_assert_vec3(bvh_hit.normal, linear_hit.normal);
+            mesh_assert_near(bvh_hit.uv.u, linear_hit.uv.u);
+            mesh_assert_near(bvh_hit.uv.v, linear_hit.uv.v);
+        }
+    }
+
+    /* A ray inside the bounds hits the plane at t < distance to exit. */
+    mesh_ray_hit inside_hit = {0};
+    const ray3d inside_ray = {{1.2f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}};
+    assert(mesh_intersect_ray(&s.meshes[0], inside_ray, 0.6f, &inside_hit));
+    mesh_assert_near(inside_hit.t, 0.5f);
+
+    /* max_t bounds are respected and exclude hits at or beyond the limit. */
+    mesh_ray_hit bounded = {0};
+    const ray3d straight = {{0.1f, 0.2f, 5.0f}, {0.0f, 0.0f, -1.0f}};
+    assert(mesh_intersect_ray(&linear, straight, 5.5f, &bounded));
+    mesh_assert_near(bounded.t, 5.0f);
+    assert(!mesh_intersect_ray(&s.meshes[0], straight, 4.9f, &bounded));
+
+    /* Small meshes stay on the linear path and manual build/destroy is safe. */
+    triangle_mesh tiny = {
+        .vertices = vertices,
+        .vertex_count = 3U,
+        .indices = indices,
+        .triangle_count = 1U
+    };
+    assert(!mesh_bvh_build(&tiny));
+    mesh_bvh_destroy(&tiny);
+    mesh_bvh_destroy(&tiny);
+
+    scene_destroy(&s);
+}
+
 void test_renderer3d_mesh(void)
 {
     test_mesh_bounds_compute();
@@ -832,4 +969,5 @@ void test_renderer3d_mesh(void)
     test_scene_add_mesh_validation();
     test_render_path_sees_mesh();
     test_mesh_uv_interpolation_and_texture_resolve();
+    test_mesh_bvh_parity();
 }

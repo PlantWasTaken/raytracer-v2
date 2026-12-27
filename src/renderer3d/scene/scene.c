@@ -1,3 +1,4 @@
+#include <renderer3d/mesh/bvh.h>
 #include <renderer3d/scene/scene.h>
 #include <renderer3d/texture/texture.h>
 #include <stdlib.h>
@@ -31,6 +32,7 @@ void scene_destroy(scene *s) {
         free(m->vertex_normals);
         free(m->uvs);
         free(m->indices);
+        mesh_bvh_destroy(m);
     }
     free(s->meshes);
 

@@ -1,3 +1,4 @@
+#include <renderer3d/mesh/bvh.h>
 #include <renderer3d/mesh/mesh.h>
 #include <renderer3d/scene/scene.h>
 #include <stddef.h>
@@ -79,7 +80,7 @@ int scene_add_triangle_mesh(
         new_indices[i] = indices[i];
     }
 
-    s->meshes[s->mesh_count] = (triangle_mesh) {
+    triangle_mesh built = {
         .vertices = new_vertices,
         .vertex_count = vertex_count,
         .vertex_normals = new_normals,
@@ -87,8 +88,13 @@ int scene_add_triangle_mesh(
         .indices = new_indices,
         .triangle_count = triangle_count,
         .bounds = mesh_bounds_compute(new_vertices, vertex_count),
-        .material = mat
+        .material = mat,
+        .bvh_nodes = NULL,
+        .bvh_triangles = NULL,
+        .bvh_node_count = 0U
     };
+    (void)mesh_bvh_build(&built);
+    s->meshes[s->mesh_count] = built;
     s->mesh_count++;
 
     return 1;

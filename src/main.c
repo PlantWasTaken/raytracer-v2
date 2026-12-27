@@ -19,7 +19,7 @@
 #define HEIGHT 640U
 #define ASPECT_RATIO ((float)WIDTH / (float)HEIGHT)
 
-#define MODEL_PATH "obj/male02/male02.obj"
+#define MODEL_PATH "obj/columbina/columbina.obj"
 #define OUTPUT_PATH "male02_poc.ppm"
 
 int main(void)

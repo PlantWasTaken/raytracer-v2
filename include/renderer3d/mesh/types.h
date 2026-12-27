@@ -21,6 +21,8 @@ typedef struct {
     vec3d scale;        /* Use {1,1,1} for no scaling */
 } mesh_transform;
 
+typedef struct mesh_bvh_node mesh_bvh_node;
+
 typedef struct {
     vec3d *vertices;          /* vertex_count vertices */
     uint32_t vertex_count;
@@ -30,6 +32,11 @@ typedef struct {
     uint32_t triangle_count;
     aabb3d bounds;            /* World-space axis-aligned bounds */
     material material;
+
+    /* Optional BVH acceleration structure; NULL means linear scan. */
+    mesh_bvh_node *bvh_nodes;
+    uint32_t *bvh_triangles;  /* triangle indices grouped by BVH leaf */
+    uint32_t bvh_node_count;
 } triangle_mesh;
 
 #endif
