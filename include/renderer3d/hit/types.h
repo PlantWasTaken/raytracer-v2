@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
+#include <vec2d/types.h>
 #include <vec3d/types.h>
 #include <renderer3d/material/types.h>
 
@@ -18,7 +19,8 @@ typedef enum {
     SCENE_OBJECT_TORUS,
     SCENE_OBJECT_AABB,
     SCENE_OBJECT_ANNULUS,
-    SCENE_OBJECT_QUAD
+    SCENE_OBJECT_QUAD,
+    SCENE_OBJECT_MESH
 } scene_object_type;
 
 typedef struct {
@@ -28,6 +30,7 @@ typedef struct {
     float t;
     vec3d point;
     vec3d normal;
+    vec2d uv;
     material mat;
 } hit_record;
 
@@ -38,6 +41,7 @@ typedef struct {
     float t[8];
     vec3dx8 point;
     vec3dx8 normal;
+    vec2dx8 uv;
     material mat[8];
 } hit_recordx8;
 

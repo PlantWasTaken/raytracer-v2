@@ -7,7 +7,13 @@
 
 #include <rt2constants.h>
 
-int triangle3d_intersect_ray(triangle3d triangle, ray3d ray, float *t)
+int triangle3d_intersect_ray_barycentric(
+    triangle3d triangle,
+    ray3d ray,
+    float *t,
+    float *u,
+    float *v
+)
 {
     const vec3d edge1 = vec3d_sub(triangle.b, triangle.a);
     const vec3d edge2 = vec3d_sub(triangle.c, triangle.a);
@@ -16,43 +22,67 @@ int triangle3d_intersect_ray(triangle3d triangle, ray3d ray, float *t)
 
     if (fabsf(det) <= EPSILON) {
         *t = 0.0f;
+        *u = 0.0f;
+        *v = 0.0f;
         return 0;
     }
 
     const float inv_det = 1.0f / det;
     const vec3d tvec = vec3d_sub(ray.origin, triangle.a);
-    const float u = vec3d_dot(tvec, pvec) * inv_det;
+    const float uu = vec3d_dot(tvec, pvec) * inv_det;
 
-    if (u < 0.0f || u > 1.0f) {
+    if (uu < 0.0f || uu > 1.0f) {
         *t = 0.0f;
+        *u = 0.0f;
+        *v = 0.0f;
         return 0;
     }
 
     const vec3d qvec = vec3d_cross(tvec, edge1);
-    const float v = vec3d_dot(ray.direction, qvec) * inv_det;
+    const float vv = vec3d_dot(ray.direction, qvec) * inv_det;
 
-    if (v < 0.0f || (u + v) > 1.0f) {
+    if (vv < 0.0f || (uu + vv) > 1.0f) {
         *t = 0.0f;
+        *u = 0.0f;
+        *v = 0.0f;
         return 0;
     }
 
     const float candidate = vec3d_dot(edge2, qvec) * inv_det;
     if (candidate <= EPSILON) {
         *t = 0.0f;
+        *u = 0.0f;
+        *v = 0.0f;
         return 0;
     }
 
     *t = candidate;
+    *u = uu;
+    *v = vv;
     return 1;
 }
 
-void triangle3dx8_intersect_ray(
+int triangle3d_intersect_ray(triangle3d triangle, ray3d ray, float *t)
+{
+    float u = 0.0f;
+    float v = 0.0f;
+    return triangle3d_intersect_ray_barycentric(
+        triangle,
+        ray,
+        t,
+        &u,
+        &v
+    );
+}
+
+void triangle3dx8_intersect_ray_barycentric(
     const triangle3dx8 *restrict triangle,
     const ray3dx8 *restrict ray,
     int *restrict hit,
-    float *restrict t
-)
-{
+    float *restrict t,
+    float *restrict u_out,
+    float *restrict v_out
+) {
     const __m256 zero = _mm256_setzero_ps();
     const __m256 one = _mm256_set1_ps(1.0f);
     const __m256 epsilon = _mm256_set1_ps(EPSILON);
@@ -135,6 +165,8 @@ void triangle3dx8_intersect_ray(
     const __m256 final_t = _mm256_and_ps(candidate, result);
 
     _mm256_storeu_ps(t, final_t);
+    _mm256_storeu_ps(u_out, _mm256_and_ps(u, result));
+    _mm256_storeu_ps(v_out, _mm256_and_ps(v, result));
 
     const __m256i hit_values = _mm256_and_si256(
         _mm256_castps_si256(result),
@@ -142,4 +174,22 @@ void triangle3dx8_intersect_ray(
     );
 
     memcpy(hit, &hit_values, sizeof(hit_values));
+}
+
+void triangle3dx8_intersect_ray(
+    const triangle3dx8 *restrict triangle,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+) {
+    float u[8];
+    float v[8];
+    triangle3dx8_intersect_ray_barycentric(
+        triangle,
+        ray,
+        hit,
+        t,
+        u,
+        v
+    );
 }

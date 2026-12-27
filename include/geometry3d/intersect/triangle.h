@@ -6,11 +6,33 @@
 
 int triangle3d_intersect_ray(triangle3d triangle, ray3d ray, float *t);
 
+/*
+ * Barycentric Moller-Trumbore intersection.
+ * Outputs t plus u (weight of vertex b) and v (weight of vertex c);
+ * vertex a has weight (1 - u - v). Outputs are zeroed on miss.
+ */
+int triangle3d_intersect_ray_barycentric(
+    triangle3d triangle,
+    ray3d ray,
+    float *t,
+    float *u,
+    float *v
+);
+
 void triangle3dx8_intersect_ray(
     const triangle3dx8 *restrict triangle,
     const ray3dx8 *restrict ray,
     int *restrict hit,
     float *restrict t
+);
+
+void triangle3dx8_intersect_ray_barycentric(
+    const triangle3dx8 *restrict triangle,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t,
+    float *restrict u,
+    float *restrict v
 );
 
 #endif

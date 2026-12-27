@@ -83,6 +83,18 @@ void scene_intersect_triangles_x8(
     hit_recordx8 *restrict records
 );
 
+int scene_intersect_meshes(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_meshes_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
 int scene_intersect_cylinders(
     const scene *s,
     ray3d ray,

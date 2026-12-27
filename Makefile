@@ -2,7 +2,7 @@ CC = clang
 
 BUILD_DIR = build
 OBJ_DIR = $(BUILD_DIR)/obj
-INCLUDES = -Iinclude
+INCLUDES = -Iinclude -Ithird_party
 
 VEC3D_SRC = $(wildcard src/vec3d/*.c) \
             $(wildcard src/vec3d/*/*.c) \
@@ -26,7 +26,8 @@ CAMERA3D_SRC = $(wildcard src/camera3d/*.c) \
 
 RENDERER3D_SRC = $(wildcard src/renderer3d/*.c) \
                  $(wildcard src/renderer3d/*/*.c) \
-                 $(wildcard src/renderer3d/*/*/*.c)
+                 $(wildcard src/renderer3d/*/*/*.c) \
+                 src/obj_loader.c
 
 TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
@@ -44,6 +45,7 @@ CFLAGS += -Wshadow -Wconversion -Wsign-conversion
 CFLAGS += -Wstrict-prototypes -Wmissing-prototypes
 CFLAGS += -Wformat=2 -Wundef -Wcast-align
 CFLAGS += -Wdouble-promotion -Wfloat-equal
+CFLAGS += -Wno-missing-field-initializers
 CFLAGS += -Werror
 CFLAGS += -O2 -mavx2
 

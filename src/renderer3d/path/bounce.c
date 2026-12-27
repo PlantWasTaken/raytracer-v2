@@ -58,6 +58,8 @@ void renderer3d_path_bounce(
         return;
     }
 
+    record.mat = material_resolve(record.mat, record.uv);
+
     if (record.mat.emission.r > 0.0f ||
         record.mat.emission.g > 0.0f ||
         record.mat.emission.b > 0.0f) {
@@ -104,16 +106,24 @@ void renderer3d_path_bounce(
     );
 
     const int is_dielectric = material_is_dielectric(record.mat);
+    const int needs_third = is_dielectric ||
+        material_needs_alpha(&record.mat);
+
+    const vec3d incoming = (vec3d_length_sq(p->ray.direction) > EPSILON)
+        ? vec3d_normalize(p->ray.direction)
+        : (vec3d){0.0f, 0.0f, -1.0f};
+    const vec3d outgoing = vec3d_neg(incoming);
 
     /* Direct lighting (directional). */
     if (!is_dielectric) {
         for (size_t i = 0; i < s->directional_light_count; i++) {
             const directional_light light = s->directional_lights[i];
 
-            const color direct = light_diffuse(
-                record.mat,
+            const color direct = material_direct_light(
+                &record.mat,
                 light,
-                normal
+                normal,
+                outgoing
             );
 
             if (direct.r <= 0.0f &&
@@ -157,31 +167,28 @@ void renderer3d_path_bounce(
         random = (vec3d){
             .x = renderer3d_rng_next_float(rng),
             .y = renderer3d_rng_next_float(rng),
-            .z = is_dielectric ? renderer3d_rng_next_float(rng) : 0.0f
+            .z = needs_third ? renderer3d_rng_next_float(rng) : 0.0f
         };
     }
 
-    color attenuation;
-
     /* Scatter needs the outward geometric normal so dielectric
      * entering/exiting detection works; it flips internally. */
-    const vec3d direction = material_scatter(
+    const material_scatter_result scatter = material_bsdf_sample(
         record.mat,
-        p->ray.direction,
+        incoming,
         vec3d_normalize(record.normal),
-        random,
-        &attenuation
+        random
     );
+    const color attenuation = scatter.attenuation;
+    const vec3d direction = scatter.direction;
 
     p->throughput.r *= attenuation.r;
     p->throughput.g *= attenuation.g;
     p->throughput.b *= attenuation.b;
 
     p->previous_point = hit_point;
-    p->previous_delta = is_dielectric ? 1U : 0U;
-    p->previous_bsdf_pdf = is_dielectric
-        ? 0.0f
-        : fmaxf(vec3d_dot(direction, normal), 0.0f) / PI;
+    p->previous_delta = scatter.delta ? 1U : 0U;
+    p->previous_bsdf_pdf = scatter.pdf;
 
     const vec3d offset_normal =
         (vec3d_dot(direction, normal) > 0.0f) ? normal : vec3d_neg(normal);
@@ -203,6 +210,15 @@ void renderer3d_path_bounce_x8(
 ) {
     hit_recordx8 records;
     scene_intersect_ray_x8(s, &p->rays, &records);
+
+    for (int lane = 0; lane < 8; lane++) {
+        if (records.hit[lane] != 0) {
+            records.mat[lane] = material_resolve(
+                records.mat[lane],
+                (vec2d){records.uv.u[lane], records.uv.v[lane]}
+            );
+        }
+    }
 
     if (depth == 0U) {
         for (int lane = 0; lane < 8; lane++) {
@@ -629,14 +645,45 @@ void renderer3d_path_bounce_x8(
             shadowed
         );
 
-        colorx8 direct;
+        colorx8 direct = {0};
 
-        light_diffuse_x8(
-            records.mat,
-            &light,
-            &normal,
-            &direct
-        );
+        for (int lane = 0; lane < 8; lane++) {
+            const directional_light lane_light = {
+                .direction = {
+                    source.direction.x,
+                    source.direction.y,
+                    source.direction.z
+                },
+                .c = {
+                    source.c.r,
+                    source.c.g,
+                    source.c.b
+                }
+            };
+            const vec3d lane_normal = {
+                normal.x[lane],
+                normal.y[lane],
+                normal.z[lane]
+            };
+            const vec3d lane_incoming = {
+                p->rays.direction.x[lane],
+                p->rays.direction.y[lane],
+                p->rays.direction.z[lane]
+            };
+            const vec3d lane_wo =
+                (vec3d_length_sq(lane_incoming) > EPSILON)
+                    ? vec3d_normalize(vec3d_neg(lane_incoming))
+                    : lane_normal;
+            const color lane_direct = material_direct_light(
+                &records.mat[lane],
+                lane_light,
+                lane_normal,
+                lane_wo
+            );
+            direct.r[lane] = lane_direct.r;
+            direct.g[lane] = lane_direct.g;
+            direct.b[lane] = lane_direct.b;
+        }
 
         float visible[8];
 
@@ -731,11 +778,17 @@ void renderer3d_path_bounce_x8(
             records.point.z[lane] + normal.z[lane] * PATH_RAY_BIAS
         };
         rec.normal = (vec3d){normal.x[lane], normal.y[lane], normal.z[lane]};
+        rec.uv = (vec2d){records.uv.u[lane], records.uv.v[lane]};
         rec.mat = records.mat[lane];
 
         path lane_path = {0};
         lane_path.radiance = (color){p->radiance.r[lane], p->radiance.g[lane], p->radiance.b[lane]};
         lane_path.throughput = (color){p->throughput.r[lane], p->throughput.g[lane], p->throughput.b[lane]};
+        lane_path.ray.direction = (vec3d){
+            p->rays.direction.x[lane],
+            p->rays.direction.y[lane],
+            p->rays.direction.z[lane]
+        };
         lane_path.active = 1;
 
         renderer3d_rng lane_rng = { .state = rng->state[lane] };
@@ -832,19 +885,30 @@ void renderer3d_path_bounce_x8(
         )
     );
 
+    float third_needed[8];
+    for (int lane = 0; lane < 8; lane++) {
+        third_needed[lane] =
+            material_needs_alpha(&records.mat[lane]) ? 1.0f : 0.0f;
+    }
+    const __m256 alpha_mask = _mm256_cmp_ps(
+        _mm256_loadu_ps(third_needed),
+        zero,
+        _CMP_NEQ_OQ
+    );
+
     const __m256 legacy_scatter_mask = _mm256_andnot_ps(
         blue_noise_mask,
         scatter_mask
     );
-    const __m256 legacy_dielectric_mask = _mm256_and_ps(
-        dielectric_mask,
+    const __m256 legacy_third_mask = _mm256_and_ps(
+        _mm256_or_ps(dielectric_mask, alpha_mask),
         legacy_scatter_mask
     );
     const __m256i legacy_scatter_bits = _mm256_castps_si256(
         legacy_scatter_mask
     );
-    const __m256i legacy_dielectric_bits = _mm256_castps_si256(
-        legacy_dielectric_mask
+    const __m256i legacy_third_bits = _mm256_castps_si256(
+        legacy_third_mask
     );
 
     __m256i rng_state = _mm256_blendv_epi8(
@@ -855,20 +919,24 @@ void renderer3d_path_bounce_x8(
     rng_state = _mm256_blendv_epi8(
         rng_state,
         rng_state_after_xyz,
-        legacy_dielectric_bits
+        legacy_third_bits
     );
     memcpy(rng->state, &rng_state, sizeof(rng_state));
 
     vec3dx8 directions;
     colorx8 attenuation;
+    float scatter_pdf[8];
+    int scatter_delta[8];
 
-    material_scatter_x8(
+    material_sample_x8(
         records.mat,
         &p->rays.direction,
         &geometric_normal,
         &random,
         &directions,
-        &attenuation
+        &attenuation,
+        scatter_pdf,
+        scatter_delta
     );
 
     const __m256 throughput_r = _mm256_mul_ps(
@@ -1015,16 +1083,8 @@ void renderer3d_path_bounce_x8(
             p->previous_point.z[lane] =
                 records.point.z[lane] + normal.z[lane] * PATH_RAY_BIAS;
 
-            if (records.mat[lane].type == MATERIAL_DIELECTRIC) {
-                p->previous_bsdf_pdf[lane] = 0.0f;
-                p->previous_delta[lane] = 1U;
-            } else {
-                const float cosine = dir_dot_n[lane] > 0.0f
-                    ? dir_dot_n[lane]
-                    : 0.0f;
-                p->previous_bsdf_pdf[lane] = cosine / PI;
-                p->previous_delta[lane] = 0U;
-            }
+            p->previous_bsdf_pdf[lane] = scatter_pdf[lane];
+            p->previous_delta[lane] = scatter_delta[lane] ? 1U : 0U;
         }
     }
 }

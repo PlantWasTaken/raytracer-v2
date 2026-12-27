@@ -1,4 +1,5 @@
 #include "nee_internal.h"
+#include <renderer3d/material/scatter.h>
 #include <renderer3d/scene/intersect.h>
 #include <renderer3d/random/random.h>
 #include <ray3d/arithmetic.h>
@@ -42,6 +43,14 @@ int renderer3d_path_light_visible(
         (PATH_RAY_BIAS * 4.0f + distance * 1e-4f);
 }
 
+static vec3d path_outgoing_direction(const path *p, vec3d normal)
+{
+    if (p != NULL && vec3d_length_sq(p->ray.direction) > EPSILON) {
+        return vec3d_normalize(vec3d_neg(p->ray.direction));
+    }
+    return vec3d_normalize(normal);
+}
+
 void renderer3d_path_nee_apply(
     const scene *s,
     vec3d hit_point,
@@ -82,14 +91,21 @@ void renderer3d_path_nee_apply(
         return;
     }
 
-    const float brdf = 1.0f / PI;
-    const float bsdf_pdf = cos_theta * brdf;
-    const float mis_weight = renderer3d_path_mis_weight(pdf, bsdf_pdf);
-    const float weight = brdf * cos_theta / pdf * mis_weight;
+    const vec3d wo = path_outgoing_direction(p, normal);
+    color f_cos;
+    float bsdf_pdf;
+    material_bsdf_eval(mat, wo, wi, normal, &f_cos, &bsdf_pdf);
+    if ((f_cos.r <= 0.0f && f_cos.g <= 0.0f && f_cos.b <= 0.0f) ||
+        !isfinite(bsdf_pdf)) {
+        return;
+    }
 
-    p->radiance.r += p->throughput.r * mat->albedo.r * emission.r * weight;
-    p->radiance.g += p->throughput.g * mat->albedo.g * emission.g * weight;
-    p->radiance.b += p->throughput.b * mat->albedo.b * emission.b * weight;
+    const float mis_weight = renderer3d_path_mis_weight(pdf, bsdf_pdf);
+    const float scale = mis_weight / pdf;
+
+    p->radiance.r += p->throughput.r * f_cos.r * emission.r * scale;
+    p->radiance.g += p->throughput.g * f_cos.g * emission.g * scale;
+    p->radiance.b += p->throughput.b * f_cos.b * emission.b * scale;
 }
 
 float renderer3d_path_mis_weight(float sampled_pdf, float other_pdf)
@@ -135,8 +151,11 @@ void renderer3d_path_nee_environment(
         .y = renderer3d_rng_next_float(rng),
         .z = 0.0f
     };
-    const vec3d direction = vec3d_random_in_hemisphere(normal, random);
-    const float cos_surface = vec3d_dot(normal, direction);
+    const vec3d n = (vec3d_length_sq(normal) > EPSILON)
+        ? vec3d_normalize(normal)
+        : (vec3d){0.0f, 1.0f, 0.0f};
+    const vec3d direction = vec3d_random_in_hemisphere(n, random);
+    const float cos_surface = vec3d_dot(n, direction);
     if (cos_surface <= 0.0f) {
         return;
     }
@@ -151,14 +170,20 @@ void renderer3d_path_nee_environment(
         return;
     }
 
+    const vec3d wo = path_outgoing_direction(p, n);
+    color f_cos;
+    float bsdf_pdf;
+    material_bsdf_eval(mat, wo, direction, n, &f_cos, &bsdf_pdf);
+    if (f_cos.r <= 0.0f && f_cos.g <= 0.0f && f_cos.b <= 0.0f) {
+        return;
+    }
+
     const float environment_pdf = 1.0f / (2.0f * PI);
-    const float bsdf_pdf = cos_surface / PI;
     const float mis_weight =
         renderer3d_path_mis_weight(environment_pdf, bsdf_pdf);
-    const float scale =
-        (cos_surface / PI) / environment_pdf * mis_weight;
+    const float scale = mis_weight / environment_pdf;
 
-    p->radiance.r += p->throughput.r * mat->albedo.r * environment.r * scale;
-    p->radiance.g += p->throughput.g * mat->albedo.g * environment.g * scale;
-    p->radiance.b += p->throughput.b * mat->albedo.b * environment.b * scale;
+    p->radiance.r += p->throughput.r * f_cos.r * environment.r * scale;
+    p->radiance.g += p->throughput.g * f_cos.g * environment.g * scale;
+    p->radiance.b += p->throughput.b * f_cos.b * environment.b * scale;
 }

@@ -5,6 +5,7 @@
 #include <renderer3d/scene/intersect.h>
 #include <renderer3d/light/diffuse.h>
 #include <renderer3d/light/ambient.h>
+#include <renderer3d/material/scatter.h>
 #include <renderer3d/image/image.h>
 #include <renderer3d/shadow/directional.h>
 #include <renderer3d/sampling/antialiasing.h>
@@ -118,6 +119,18 @@ void renderer3d_render(
                 &rays,
                 &records
             );
+
+            for (size_t lane = 0; lane < 8U; lane++) {
+                if (records.hit[lane]) {
+                    records.mat[lane] = material_resolve(
+                        records.mat[lane],
+                        (vec2d){
+                            records.uv.u[lane],
+                            records.uv.v[lane]
+                        }
+                    );
+                }
+            }
 
             /*
              * Initialize ambient lighting.

@@ -25,7 +25,12 @@ void test_renderer3d_coverage(void);
 void test_geometry3d_shape_helpers(void);
 void test_renderer3d_nee_shapes(void);
 void test_renderer3d_material_dielectric(void);
+void test_renderer3d_material_metallic(void);
+void test_renderer3d_mesh(void);
 void test_renderer3d_image_denoise(void);
+void test_renderer3d_texture(void);
+void test_renderer3d_obj_loader(void);
+void test_renderer3d_material_extended(void);
 
 int main(void)
 {
@@ -54,7 +59,12 @@ int main(void)
     test_geometry3d_shape_helpers();
     test_renderer3d_nee_shapes();
     test_renderer3d_material_dielectric();
+    test_renderer3d_material_metallic();
+    test_renderer3d_mesh();
     test_renderer3d_image_denoise();
+    test_renderer3d_texture();
+    test_renderer3d_obj_loader();
+    test_renderer3d_material_extended();
 
     printf("All tests complete!\n");
     return 0;

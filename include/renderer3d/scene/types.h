@@ -5,6 +5,8 @@
 
 #include <geometry3d/types.h>
 #include <renderer3d/material/types.h>
+#include <renderer3d/mesh/types.h>
+#include <renderer3d/texture/types.h>
 #include <renderer3d/light/types.h>
 
 typedef struct {
@@ -106,6 +108,14 @@ typedef struct {
 
     directional_light *directional_lights;
     size_t directional_light_count;
+
+    triangle_mesh *meshes;
+    size_t mesh_count;
+
+    /* Scene-owned textures and their cache keys (paths). */
+    texture2d **textures;
+    char **texture_paths;
+    size_t texture_count;
 } scene;
 
 #endif
