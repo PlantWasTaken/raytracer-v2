@@ -1,0 +1,125 @@
+# Blender 5.3.1 MTL File: 'None'
+# www.blender.org
+
+newmtl Eff_Vat_NPC_Others_Asmoday_01_Hair01_Mat
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_Bump -bm 1.000000 NPC_Others_Asmoday_01_Tex_Hair_Normalmap.png
+
+newmtl NPC_Others_Asmoday_01_Eye_Eff_Mat
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl NPC_Others_Asmoday_01_Hand_Eff_Mat
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Body_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Body_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Bang
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_Bump -bm 1.000000 NPC_Others_Asmoday_01_Tex_Hair_Normalmap.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Body
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Body_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Body_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Body01
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Body01_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Body01_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Brow
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Face_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Face_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Dress
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Dress_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Dress_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Face
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Face_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Face_Diffuse.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Hair
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Hair_Diffuse.png
+map_Bump -bm 1.000000 NPC_Others_Asmoday_01_Tex_Hair_Normalmap.png
+
+newmtl NPC_Others_Asmoday_01_Mat_Pupil
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Pupil_Combined.png
+map_d NPC_Others_Asmoday_01_Tex_Pupil_Combined.png
+
+newmtl NPC_Others_Asmoday_01_Star_Mat
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd NPC_Others_Asmoday_01_Tex_Body01_Diffuse.png
+map_d NPC_Others_Asmoday_01_Tex_Body01_Diffuse.png

@@ -1,0 +1,42 @@
+# Blender 5.3.1 MTL File: 'None'
+# www.blender.org
+
+newmtl Monster_LaSignora_01_Body_Mat.001
+Ns 50.000011
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Monster_LaSignora_01_Body_Tex_Diffuse.png
+map_d Monster_LaSignora_01_Body_Tex_Diffuse.png
+
+newmtl Monster_LaSignora_01_Dress_Mat.001
+Ns 449.999969
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Monster_LaSignora_01_Body_Tex_Diffuse.png
+map_d Monster_LaSignora_01_Body_Tex_Diffuse.png
+
+newmtl Monster_LaSignora_01_Face_Mat.001
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Monster_LaSignora_01_Face_Tex_Diffuse.png
+map_d Monster_LaSignora_01_Face_Tex_Diffuse.png
+
+newmtl Monster_LaSignora_01_Hair_Mat.001
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Monster_LaSignora_01_Hair_Tex_Diffuse.png
+map_d Monster_LaSignora_01_Hair_Tex_Diffuse.png

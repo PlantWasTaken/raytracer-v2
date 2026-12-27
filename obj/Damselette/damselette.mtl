@@ -1,4 +1,4 @@
-# Blender 5.3.1 MTL File: 'Untitled.blend'
+# Blender 5.3.1 MTL File: 'None'
 # www.blender.org
 
 newmtl Avatar_Girl_Catalyst_Columbina_Mat_Body
@@ -80,96 +80,6 @@ Ni 1.500000
 illum 2
 map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Veil_Diffuse.png
 map_d Avatar_Girl_Catalyst_Columbina_Tex_Veil_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Body
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Body_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Body_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Body01
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Body01_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Body01_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Brow
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Dress
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Body_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Body_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Dress01
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Body01_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Body01_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Eye
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Face
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Face_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Hair
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Hair_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Hair_Diffuse.png
-
-newmtl Avatar_Girl_Claymore_MarionetteNew_Mat_Pupil
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-illum 2
-map_Kd Avatar_Girl_Claymore_MarionetteNew_Tex_Pupil01_Diffuse.png
-map_d Avatar_Girl_Claymore_MarionetteNew_Tex_Pupil01_Diffuse.png
 
 newmtl Eff_Fresnel_048_NO_00
 Ns 250.000000

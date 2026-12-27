@@ -1,0 +1,42 @@
+# Blender 5.3.1 MTL File: 'None'
+# www.blender.org
+
+newmtl Avatar_Lady_Pole_Arlecchino_Mat_Body
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Avatar_Lady_Pole_Arlecchino_Tex_Body_Diffuse.png
+map_d Avatar_Lady_Pole_Arlecchino_Tex_Body_Diffuse.png
+
+newmtl Avatar_Lady_Pole_Arlecchino_Mat_Dress
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Avatar_Lady_Pole_Arlecchino_Tex_Hair_Diffuse.png
+map_d Avatar_Lady_Pole_Arlecchino_Tex_Hair_Diffuse.png
+
+newmtl Avatar_Lady_Pole_Arlecchino_Mat_Face
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Avatar_Lady_Pole_Arlecchino_Tex_Face_Diffuse.png
+map_d Avatar_Lady_Pole_Arlecchino_Tex_Face_Diffuse.png
+
+newmtl Avatar_Lady_Pole_Arlecchino_Mat_Hair
+Ns 100.000015
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 3
+map_Kd Avatar_Lady_Pole_Arlecchino_Tex_Hair_Diffuse.png
+map_d Avatar_Lady_Pole_Arlecchino_Tex_Hair_Diffuse.png
