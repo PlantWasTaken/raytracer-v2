@@ -8,6 +8,10 @@ VEC3D_SRC = $(wildcard src/vec3d/*.c) \
             $(wildcard src/vec3d/*/*.c) \
             $(wildcard src/vec3d/*/*/*.c)
 
+MAT4_SRC = $(wildcard src/mat4/*.c) \
+           $(wildcard src/mat4/*/*.c) \
+           $(wildcard src/mat4/*/*/*.c)
+
 M256_SRC = $(wildcard src/m256/*.c) \
            $(wildcard src/m256/*/*.c) \
            $(wildcard src/m256/*/*/*.c)
@@ -33,7 +37,7 @@ TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
            $(wildcard tests/*/*/*.c)
 
-ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC) $(RENDERER3D_SRC)
+ALL_SRC = $(VEC3D_SRC) $(MAT4_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC) $(RENDERER3D_SRC)
 
 ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
 TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))

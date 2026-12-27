@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include <mat4/types.h>
 #include <ray3d/types.h>
 
 vec3d ray3d_at(ray3d ray, float t);
@@ -30,7 +31,13 @@ void ray3dx8_dist_sq(const ray3dx8 *restrict ray, const vec3dx8 *restrict point,
 float ray3d_dist(ray3d ray, vec3d point);
 void ray3dx8_dist(const ray3dx8 *restrict ray, const vec3dx8 *restrict point, float* restrict ret);
 
-//add ray_transform here, in the future
+ray3d ray3d_transform(ray3d ray, mat4 m);
+void ray3dx8_transform(
+    const ray3dx8 *restrict ray,
+    const mat4 *restrict m,
+    ray3dx8 *restrict ret
+);
+
 bool ray3d_is_valid(ray3d ray);
 void ray3dx8_is_valid(const ray3dx8 *restrict ray, uint32_t* restrict ret);
 

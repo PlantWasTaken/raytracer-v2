@@ -31,6 +31,11 @@ void test_renderer3d_image_denoise(void);
 void test_renderer3d_texture(void);
 void test_renderer3d_obj_loader(void);
 void test_renderer3d_material_extended(void);
+void test_mat4_arithmetic(void);
+void test_mat4_transform(void);
+void test_mat4_vector(void);
+void test_mat4_inverse(void);
+void test_mat4_ray(void);
 
 int main(void)
 {
@@ -65,6 +70,11 @@ int main(void)
     test_renderer3d_texture();
     test_renderer3d_obj_loader();
     test_renderer3d_material_extended();
+    test_mat4_arithmetic();
+    test_mat4_transform();
+    test_mat4_vector();
+    test_mat4_inverse();
+    test_mat4_ray();
 
     printf("All tests complete!\n");
     return 0;
