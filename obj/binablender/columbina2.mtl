@@ -1,0 +1,112 @@
+# Blender 5.3.1 MTL File: 'Untitled.blend'
+# www.blender.org
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Body
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Body_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Body_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Brow
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Face_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Face_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Dress
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Dress_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Dress_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Face
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Face_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Face_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Hair
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Hair_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Hair_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Pupil
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Pupil_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Pupil_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_Ribbon
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Body_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Body_Diffuse.png
+
+newmtl Avatar_Girl_Catalyst_Columbina_Mat_VeilShadow
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd Avatar_Girl_Catalyst_Columbina_Tex_Veil_Diffuse.png
+map_d Avatar_Girl_Catalyst_Columbina_Tex_Veil_Diffuse.png
+
+newmtl Eff_Fresnel_048_NO_00
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd Eff_Model_Sphere_ColorSwatch.png
+
+newmtl Eff_Fresnel_053_NO_00
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd Eff_Moon_ColorSwatch.png
+
+newmtl Eff_Fresnel_053_UNM_A_00
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2

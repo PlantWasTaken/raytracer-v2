@@ -929,11 +929,14 @@ static void test_mesh_bvh_parity(void)
         }
     }
 
-    /* A ray inside the bounds hits the plane at t < distance to exit. */
+    /* A ray starting inside the padded mesh bounds still finds the hit. */
     mesh_ray_hit inside_hit = {0};
-    const ray3d inside_ray = {{1.2f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}};
-    assert(mesh_intersect_ray(&s.meshes[0], inside_ray, 0.6f, &inside_hit));
-    mesh_assert_near(inside_hit.t, 0.5f);
+    const ray3d inside_ray = {
+        {1.2f, -0.5f, 5e-6f},
+        {0.0f, 0.0f, -1.0f}
+    };
+    assert(mesh_intersect_ray(&s.meshes[0], inside_ray, 1e-4f, &inside_hit));
+    mesh_assert_near(inside_hit.t, 5e-6f);
 
     /* max_t bounds are respected and exclude hits at or beyond the limit. */
     mesh_ray_hit bounded = {0};

@@ -507,10 +507,104 @@ static void test_obj_malformed_and_continuation(void)
     assert(obj_load_model("_tmp_obj_missing.obj", NULL) == -1);
 }
 
+static void test_obj_blender_mtl_defaults(void)
+{
+    puts("Testing Blender MTL Ni/Ks/Ns handling and non-Blender Ni");
+
+    const char *standard_mtl =
+        "# standard material library\n"
+        "newmtl matte_with_ior\n"
+        "Kd 0.8 0.8 0.8\n"
+        "Ks 0.2 0.2 0.2\n"
+        "Ns 64\n"
+        "Ni 1.5\n"
+        "illum 2\n";
+    assert(write_text_file("_tmp_obj_standard.mtl", standard_mtl));
+
+    material standard_mats[2] = {0};
+    uint32_t standard_count = 2U;
+    assert(obj_load_mtl(
+        "_tmp_obj_standard.mtl",
+        standard_mats,
+        &standard_count
+    ) == 0);
+    assert(standard_count == 1U);
+    assert(standard_mats[0].type == MATERIAL_DIFFUSE);
+    obj_assert_near(standard_mats[0].ior, 1.5f, 1e-5f);
+    obj_assert_color_near(
+        standard_mats[0].specular,
+        (color){0.2f, 0.2f, 0.2f},
+        1e-5f
+    );
+    obj_assert_near(
+        standard_mats[0].roughness,
+        sqrtf(2.0f / 66.0f),
+        1e-5f
+    );
+    remove("_tmp_obj_standard.mtl");
+
+    const char *blender_mtl =
+        "# Blender 5.3.1 MTL File: 'Untitled.blend'\n"
+        "newmtl char_body\n"
+        "Ns 250.000000\n"
+        "Ks 0.500000 0.500000 0.500000\n"
+        "Ni 1.500000\n"
+        "illum 2\n"
+        "newmtl metal_part\n"
+        "Ns 250.000000\n"
+        "Ks 0.800000 0.700000 0.500000\n"
+        "Ni 1.500000\n"
+        "illum 3\n"
+        "newmtl glass_part\n"
+        "Ns 1000.000000\n"
+        "Ks 0.500000 0.500000 0.500000\n"
+        "Ni 1.500000\n"
+        "illum 4\n";
+    assert(write_text_file("_tmp_obj_blender.mtl", blender_mtl));
+
+    material blender_mats[4] = {0};
+    uint32_t blender_count = 4U;
+    assert(obj_load_mtl(
+        "_tmp_obj_blender.mtl",
+        blender_mats,
+        &blender_count
+    ) == 0);
+    assert(blender_count == 3U);
+
+    assert(blender_mats[0].type == MATERIAL_DIFFUSE);
+    obj_assert_near(blender_mats[0].ior, 1.5f, 1e-5f);
+    obj_assert_near(blender_mats[0].roughness, 0.5f, 1e-5f);
+    obj_assert_color_near(
+        blender_mats[0].specular,
+        (color){0.04f, 0.04f, 0.04f},
+        1e-5f
+    );
+
+    assert(blender_mats[1].type == MATERIAL_METALLIC);
+    obj_assert_near(blender_mats[1].roughness, 0.5f, 1e-5f);
+    obj_assert_color_near(
+        blender_mats[1].specular,
+        (color){0.8f, 0.7f, 0.5f},
+        1e-5f
+    );
+
+    assert(blender_mats[2].type == MATERIAL_DIELECTRIC);
+    obj_assert_near(blender_mats[2].ior, 1.5f, 1e-5f);
+    obj_assert_near(blender_mats[2].roughness, 0.0f, 1e-5f);
+    obj_assert_color_near(
+        blender_mats[2].specular,
+        (color){0.5f, 0.5f, 0.5f},
+        1e-5f
+    );
+
+    remove("_tmp_obj_blender.mtl");
+}
+
 void test_renderer3d_obj_loader(void)
 {
     test_obj_quad_materials_and_scene();
     test_obj_negative_indices_and_corner_splits();
     test_obj_concave_ngon_triangulation();
     test_obj_malformed_and_continuation();
+    test_obj_blender_mtl_defaults();
 }

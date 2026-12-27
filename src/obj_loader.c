@@ -564,6 +564,30 @@ static char *parse_map_path(const char *rest, const char *base_dir)
     return resolved;
 }
 
+static void finalize_blender_mtl_entry(mtl_entry *entry)
+{
+    if (entry == NULL || entry->mat.type != MATERIAL_DIFFUSE) {
+        return;
+    }
+
+    float f0 = 0.04f;
+    if (entry->mat.ior > 1.0f) {
+        const float ratio =
+            (entry->mat.ior - 1.0f) / (entry->mat.ior + 1.0f);
+        f0 = ratio * ratio;
+    }
+
+    /* Blender exports Principled BSDF "Specular IOR Level" (default 0.5)
+     * into Ks rather than physical dielectric F0. Scale so 0.5 maps to
+     * the IOR's dielectric F0 (0.04 at Ni = 1.5). */
+    const float scale = 2.0f * f0;
+    entry->mat.specular = (color){
+        clamp_float(entry->mat.specular.r * scale, 0.0f, 1.0f),
+        clamp_float(entry->mat.specular.g * scale, 0.0f, 1.0f),
+        clamp_float(entry->mat.specular.b * scale, 0.0f, 1.0f)
+    };
+}
+
 static int parse_mtl_file(const char *path, mtl_library *library)
 {
     FILE *fp = fopen(path, "r");
@@ -579,12 +603,20 @@ static int parse_mtl_file(const char *path, mtl_library *library)
 
     char *line = NULL;
     size_t capacity = 0U;
+    const size_t start_count = library->count;
     size_t current_index = 0U;
     int has_current = 0;
+    int is_blender_mtl = 0;
     int failed = 0;
 
     int status;
     while (!failed && (status = read_line(fp, &line, &capacity)) > 0) {
+        if (!is_blender_mtl) {
+            const char *raw = trim_left(line);
+            if (strncmp(raw, "# Blender", 9U) == 0) {
+                is_blender_mtl = 1;
+            }
+        }
         strip_comment(line);
         trim_right(line);
         char *content = trim_left(line);
@@ -648,17 +680,25 @@ static int parse_mtl_file(const char *path, mtl_library *library)
             }
         } else if (strcmp(content, "Ns") == 0) {
             float value = 0.0f;
-            if (parse_single_float(rest, &value) && value > 0.0f) {
-                const float raw = sqrtf(2.0f / (value + 2.0f));
+            if (parse_single_float(rest, &value) && value >= 0.0f) {
+                float raw;
+                if (is_blender_mtl) {
+                    /* Blender exports Ns = (1 - roughness)^2 * 1000. */
+                    const float clamped = clamp_float(value, 0.0f, 1000.0f);
+                    raw = 1.0f - sqrtf(clamped / 1000.0f);
+                } else {
+                    raw = (value > 0.0f) ? sqrtf(2.0f / (value + 2.0f)) : 1.0f;
+                }
                 entry->mat.roughness = clamp_float(raw, 0.0f, 1.0f);
             }
         } else if (strcmp(content, "Ni") == 0) {
             float value = 0.0f;
-            if (parse_single_float(rest, &value)) {
+            if (parse_single_float(rest, &value) && value > 0.0f) {
+                /* Ni is just the index of refraction. Exporters such as
+                 * Blender write Ni 1.5 for every material by default, so it
+                 * must not turn a surface into glass on its own; `illum`
+                 * and opacity decide the shading model. */
                 entry->mat.ior = value;
-                if (value > 1.0f) {
-                    entry->mat.type = MATERIAL_DIELECTRIC;
-                }
             }
         } else if (strcmp(content, "d") == 0) {
             float value = 1.0f;
@@ -724,6 +764,12 @@ static int parse_mtl_file(const char *path, mtl_library *library)
 
     if (status < 0) {
         failed = 1;
+    }
+
+    if (!failed && is_blender_mtl) {
+        for (size_t i = start_count; i < library->count; ++i) {
+            finalize_blender_mtl_entry(&library->entries[i]);
+        }
     }
 
     free(line);
